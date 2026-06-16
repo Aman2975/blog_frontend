@@ -8,32 +8,22 @@ function Home() {
   const { isAuthenticated } = useAuth();
 
   useEffect(() => {
-    if (isAuthenticated) {
-      navigate("/feed");
-    }
+    if (isAuthenticated) navigate("/feed");
   }, [isAuthenticated, navigate]);
 
   return (
     <>
       <Navbar />
-
-      <div style={{ padding: "40px", textAlign: "center" }}>
-        <h1>Blog Application</h1>
-
-        <p style={{ fontSize: "18px", margin: "20px 0" }}>
-          To use this application, please identify yourself by
-          logging in or creating a new account.
+      <div className="container" style={{ textAlign: "center", paddingTop: "80px" }}>
+        <h1 style={{ marginBottom: "8px" }}>Blog</h1>
+        <p className="subtitle" style={{ fontSize: "17px", marginBottom: "32px" }}>
+          Share your thoughts with the world.
         </p>
-
-        <div>
-          <button
-            onClick={() => navigate("/login")}
-            style={{ marginRight: "10px" }}
-          >
+        <div style={{ display: "flex", gap: "12px", justifyContent: "center" }}>
+          <button className="btn btn-primary btn-lg" onClick={() => navigate("/login")}>
             Login
           </button>
-
-          <button onClick={() => navigate("/register")}>
+          <button className="btn btn-ghost btn-lg" onClick={() => navigate("/register")}>
             Register
           </button>
         </div>

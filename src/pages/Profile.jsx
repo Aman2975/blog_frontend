@@ -1,30 +1,17 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
-import {
-  getUserProfile,
-  updateUserProfile,
-} from "../services/userService";
+import { getUserProfile, updateUserProfile } from "../services/userService";
 
 function Profile() {
-  const navigate = useNavigate();
   const [isEditing, setIsEditing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    bio: "",
-  });
-
-  const [profileData, setProfileData] = useState({
-    name: "",
-    email: "",
-    bio: "",
-  });
+  const [formData, setFormData] = useState({ name: "", bio: "" });
+  const [profile, setProfile] = useState({ name: "", email: "", bio: "" });
 
   useEffect(() => {
     fetchProfile();
@@ -34,93 +21,47 @@ function Profile() {
     try {
       setLoading(true);
       const response = await getUserProfile();
-
       if (response.success) {
-        const profile = response.data;
-        setProfileData({
-          name: profile.name || "",
-          email: profile.email || "",
-          bio: profile.bio || "",
-        });
-        setFormData({
-          name: profile.name || "",
-          email: profile.email || "",
-          bio: profile.bio || "",
-        });
+        const p = response.data;
+        setProfile({ name: p.name || "", email: p.email || "", bio: p.bio || "" });
+        setFormData({ name: p.name || "", bio: p.bio || "" });
       } else {
         setError(response.message || "Failed to fetch profile");
       }
-    } catch (error) {
-      setError(
-        error?.response?.data?.message ||
-          "Failed to fetch profile"
-      );
+    } catch (err) {
+      setError(err?.response?.data?.message || "Failed to fetch profile");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleChange = (e) => {
-    setFormData((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }));
-  };
-
+  const handleChange = (e) => setFormData((p) => ({ ...p, [e.target.name]: e.target.value }));
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     try {
       setSaving(true);
       setError("");
       setMessage("");
-
-      const payload = {};
-      if (formData.name !== profileData.name) {
-        payload.name = formData.name;
-      }
-      if (formData.bio !== profileData.bio) {
-        payload.bio = formData.bio;
-      }
-
-      const response = await updateUserProfile(payload);
-
-      if (response.success) {
-        setProfileData({
-          ...profileData,
-          name: formData.name,
-          bio: formData.bio,
-        });
+      const res = await updateUserProfile(formData);
+      if (res.success) {
+        setProfile((p) => ({ ...p, ...formData }));
         setIsEditing(false);
-        setMessage("Profile updated successfully");
+        setMessage("Profile updated");
       } else {
-        setError(response.message || "Update failed");
+        setError(res.message || "Update failed");
       }
-    } catch (error) {
-      setError(
-        error?.response?.data?.message ||
-          "Update failed"
-      );
+    } catch (err) {
+      setError(err?.response?.data?.message || "Update failed");
     } finally {
       setSaving(false);
     }
-  };
-
-  const handleCancel = () => {
-    setFormData(profileData);
-    setIsEditing(false);
-    setError("");
-    setMessage("");
   };
 
   if (loading) {
     return (
       <>
         <Navbar />
-        <div style={{ padding: "20px" }}>
-          <h1>Profile</h1>
-          <p>Loading profile...</p>
-        </div>
+        <div className="container"><p>Loading profile...</p></div>
       </>
     );
   }
@@ -128,161 +69,45 @@ function Profile() {
   return (
     <>
       <Navbar />
-
-      <div style={{ padding: "20px", maxWidth: "600px", margin: "0 auto" }}>
-        <h1>Profile</h1>
-
-        {error && (
-          <p style={{ color: "red", marginBottom: "10px" }}>
-            {error}
-          </p>
-        )}
-
-        {message && (
-          <p style={{ color: "green", marginBottom: "10px" }}>
-            {message}
-          </p>
-        )}
+      <div className="container-wide">
+        <h1 style={{ marginBottom: "20px" }}>Profile</h1>
+        {error && <div className="alert alert-error">{error}</div>}
+        {message && <div className="alert alert-success">{message}</div>}
 
         {isEditing ? (
-          <form onSubmit={handleSubmit}>
-            <div style={{ marginBottom: "15px" }}>
-              <label
-                style={{
-                  display: "block",
-                  marginBottom: "5px",
-                }}
-              >
-                Name:
-              </label>
-              <input
-                type="text"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                style={{
-                  width: "100%",
-                  padding: "8px",
-                  boxSizing: "border-box",
-                }}
-              />
-            </div>
-
-            <div style={{ marginBottom: "15px" }}>
-              <label
-                style={{
-                  display: "block",
-                  marginBottom: "5px",
-                }}
-              >
-                Email:
-              </label>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                disabled
-                style={{
-                  width: "100%",
-                  padding: "8px",
-                  boxSizing: "border-box",
-                  backgroundColor: "#f0f0f0",
-                }}
-              />
-              <small style={{ color: "#888" }}>
-                Email cannot be changed
-              </small>
-            </div>
-
-            <div style={{ marginBottom: "15px" }}>
-              <label
-                style={{
-                  display: "block",
-                  marginBottom: "5px",
-                }}
-              >
-                Bio:
-              </label>
-              <textarea
-                name="bio"
-                value={formData.bio}
-                onChange={handleChange}
-                rows="4"
-                style={{
-                  width: "100%",
-                  padding: "8px",
-                  boxSizing: "border-box",
-                }}
-              />
-            </div>
-
-            <div>
-              <button
-                type="submit"
-                disabled={saving}
-                style={{
-                  padding: "10px 20px",
-                  cursor: "pointer",
-                  marginRight: "10px",
-                }}
-              >
-                {saving ? "Saving..." : "Save"}
-              </button>
-
-              <button
-                type="button"
-                onClick={handleCancel}
-                style={{
-                  padding: "10px 20px",
-                  cursor: "pointer",
-                }}
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
-        ) : (
-          <div>
-            <div style={{ marginBottom: "15px" }}>
-              <strong>Name:</strong> {profileData.name}
-            </div>
-
-            <div style={{ marginBottom: "15px" }}>
-              <strong>Email:</strong>{" "}
-              {profileData.email}
-            </div>
-
-            <div style={{ marginBottom: "15px" }}>
-              <strong>Bio:</strong>{" "}
-              {profileData.bio || (
-                <span style={{ color: "#888" }}>
-                  No bio added
-                </span>
-              )}
-            </div>
-
-            <div>
-              <button
-                onClick={() => setIsEditing(true)}
-                style={{
-                  padding: "10px 20px",
-                  cursor: "pointer",
-                  marginRight: "10px",
-                }}
-              >
-                Edit Profile
-              </button>
-
-              <Link to="/profile/change-password">
-                <button
-                  style={{
-                    padding: "10px 20px",
-                    cursor: "pointer",
-                  }}
-                >
-                  Change Password
+          <div className="card" style={{ maxWidth: "560px" }}>
+            <form onSubmit={handleSubmit}>
+              <div className="form-group">
+                <label>Name</label>
+                <input name="name" value={formData.name} onChange={handleChange} />
+              </div>
+              <div className="form-group">
+                <label>Email</label>
+                <input value={profile.email} disabled style={{ background: "#f8fafc" }} />
+                <small style={{ color: "var(--text-muted)", fontSize: "12px" }}>Email cannot be changed</small>
+              </div>
+              <div className="form-group">
+                <label>Bio</label>
+                <textarea name="bio" value={formData.bio} onChange={handleChange} rows={3} />
+              </div>
+              <div style={{ display: "flex", gap: "10px" }}>
+                <button type="submit" className="btn btn-primary" disabled={saving}>
+                  {saving ? "Saving..." : "Save"}
                 </button>
-              </Link>
+                <button type="button" className="btn btn-ghost" onClick={() => { setFormData({ name: profile.name, bio: profile.bio }); setIsEditing(false); }}>
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        ) : (
+          <div className="card" style={{ maxWidth: "560px" }}>
+            <div style={{ marginBottom: "12px" }}><span style={{ color: "var(--text-muted)", fontSize: "13px" }}>Name</span><div>{profile.name || "—"}</div></div>
+            <div style={{ marginBottom: "12px" }}><span style={{ color: "var(--text-muted)", fontSize: "13px" }}>Email</span><div>{profile.email}</div></div>
+            <div style={{ marginBottom: "20px" }}><span style={{ color: "var(--text-muted)", fontSize: "13px" }}>Bio</span><div>{profile.bio || "—"}</div></div>
+            <div style={{ display: "flex", gap: "10px" }}>
+              <button className="btn btn-primary" onClick={() => setIsEditing(true)}>Edit Profile</button>
+              <Link to="/profile/change-password"><button className="btn btn-ghost">Change Password</button></Link>
             </div>
           </div>
         )}

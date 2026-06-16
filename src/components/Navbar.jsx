@@ -11,45 +11,30 @@ function Navbar() {
   };
 
   return (
-    <div
-      style={{
-        padding: "15px",
-        borderBottom: "1px solid #ddd",
-        display: "flex",
-        gap: "15px",
-        alignItems: "center",
-      }}
-    >
+    <nav className="navbar">
+      <span style={{ fontSize: "18px", fontWeight: 700, marginRight: "8px" }}>Blog</span>
+
       {isAuthenticated ? (
         <>
           <Link to="/feed">Feed</Link>
-          <Link to="/create-post">Create Post</Link>
+          <Link to="/create-post">Create</Link>
           <Link to="/my-posts">My Posts</Link>
-          <Link to="/saved-posts">Saved Posts</Link>
+          <Link to="/saved-posts">Saved</Link>
           <Link to="/profile">Profile</Link>
         </>
-      ) : null}
-
-      {isAuthenticated ? (
-        <button
-          onClick={handleLogout}
-          style={{ marginLeft: "auto" }}
-        >
-          Logout
-        </button>
       ) : (
-        <span style={{ marginLeft: "auto" }}>
-          <Link to="/login">
-            <button style={{ marginRight: "10px" }}>
-              Login
-            </button>
-          </Link>
-          <Link to="/register">
-            <button>Register</button>
-          </Link>
-        </span>
+        <>
+          <Link to="/login">Login</Link>
+          <Link to="/register">Register</Link>
+        </>
       )}
-    </div>
+
+      <span className="spacer" />
+
+      {isAuthenticated && (
+        <button className="btn btn-ghost btn-sm" onClick={handleLogout}>Logout</button>
+      )}
+    </nav>
   );
 }
 

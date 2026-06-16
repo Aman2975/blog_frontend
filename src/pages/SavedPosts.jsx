@@ -8,159 +8,76 @@ function SavedPosts() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    fetchSavedPosts();
-  }, []);
+  useEffect(() => { fetchSavedPosts(); }, []);
 
   const fetchSavedPosts = async () => {
     try {
       setLoading(true);
       const response = await getSavedPosts();
-
       if (response.success) {
         const data = response.data;
         setPosts(Array.isArray(data) ? data : []);
       } else {
         setError(response.message || "Failed to fetch saved posts");
       }
-    } catch (error) {
-      setError(
-        error?.response?.data?.message ||
-          "Failed to fetch saved posts"
-      );
+    } catch (err) {
+      setError(err?.response?.data?.message || "Failed to fetch saved posts");
     } finally {
       setLoading(false);
     }
   };
 
   const handleUnsave = async (postId) => {
-    if (!window.confirm("Remove this post from saved?")) {
-      return;
-    }
-
+    if (!window.confirm("Remove from saved?")) return;
     try {
       const response = await unsavePost(postId);
-
       if (response.success) {
-        setPosts(posts.filter((p) => p.id !== postId));
+        setPosts((p) => p.filter((x) => x.id !== postId));
       } else {
         alert(response.message || "Unsave failed");
       }
-    } catch (error) {
-      alert(
-        error?.response?.data?.message ||
-          "Unsave failed"
-      );
+    } catch (err) {
+      alert(err?.response?.data?.message || "Unsave failed");
     }
   };
-
-  if (loading) {
-    return (
-      <>
-        <Navbar />
-        <div style={{ padding: "20px" }}>
-          <h1>Saved Posts</h1>
-          <p>Loading...</p>
-        </div>
-      </>
-    );
-  }
 
   return (
     <>
       <Navbar />
+      <div className="container-wide">
+        <h1 style={{ marginBottom: "20px" }}>Saved Posts</h1>
+        {error && <div className="alert alert-error">{error}</div>}
 
-      <div style={{ padding: "20px" }}>
-        <h1>Saved Posts</h1>
-
-        {error && (
-          <p style={{ color: "red" }}>{error}</p>
-        )}
-
-        {!error && posts.length === 0 && (
-          <p>No saved posts yet.</p>
-        )}
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns:
-              "repeat(auto-fill, minmax(300px, 1fr))",
-            gap: "20px",
-            marginTop: "20px",
-          }}
-        >
-          {posts.map((post) => (
-            <div
-              key={post.id}
-              style={{
-                border: "1px solid #ddd",
-                borderRadius: "8px",
-                padding: "15px",
-              }}
-            >
-              {post.imageUrl && (
-                <img
-                  src={post.imageUrl}
-                  alt={post.title}
-                  style={{
-                    width: "100%",
-                    height: "200px",
-                    objectFit: "cover",
-                    borderRadius: "4px",
-                    marginBottom: "10px",
-                  }}
-                />
-              )}
-
-              <h3>{post.title}</h3>
-
-              <p style={{ color: "#555" }}>
-                {post.description?.slice(0, 100)}
-                {post.description?.length > 100
-                  ? "..."
-                  : ""}
-              </p>
-
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  marginTop: "10px",
-                }}
-              >
-                <span
-                  style={{
-                    fontSize: "12px",
-                    color: "#888",
-                  }}
-                >
-                  {post.createdAt
-                    ? new Date(
-                        post.createdAt
-                      ).toLocaleDateString()
-                    : "No date"}
-                </span>
-
-                <button
-                  onClick={() => handleUnsave(post.id)}
-                  style={{
-                    padding: "6px 12px",
-                    cursor: "pointer",
-                    backgroundColor: "#dc3545",
-                    color: "white",
-                    border: "none",
-                    borderRadius: "4px",
-                    fontSize: "12px",
-                  }}
-                >
-                  Unsave
-                </button>
+        {loading ? (
+          <p style={{ color: "var(--text-muted)" }}>Loading...</p>
+        ) : posts.length === 0 ? (
+          <div style={{ textAlign: "center", padding: "60px 20px", color: "var(--text-muted)" }}>
+            <p style={{ fontSize: "40px", marginBottom: "12px" }}>🔖</p>
+            <p>No saved posts yet.</p>
+            <Link to="/feed"><button className="btn btn-primary" style={{ marginTop: "16px" }}>Browse Feed</button></Link>
+          </div>
+        ) : (
+          <div className="grid">
+            {posts.map((post) => (
+              <div key={post.id} className="post-card">
+                {post.imageUrl && <img src={post.imageUrl} alt={post.title} />}
+                <div className="body">
+                  <h3>{post.title}</h3>
+                  <p className="desc">
+                    {post.description?.slice(0, 100)}
+                    {post.description?.length > 100 ? "..." : ""}
+                  </p>
+                  <div style={{ marginTop: "16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>
+                      {post.createdAt ? new Date(post.createdAt).toLocaleDateString() : ""}
+                    </span>
+                    <button className="btn btn-danger btn-sm" onClick={() => handleUnsave(post.id)}>Unsave</button>
+                  </div>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </>
   );
