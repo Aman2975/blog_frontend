@@ -25,6 +25,7 @@ function Navbar() {
           <Link to="/feed">Feed</Link>
           <Link to="/create-post">Create Post</Link>
           <Link to="/my-posts">My Posts</Link>
+          <Link to="/saved-posts">Saved Posts</Link>
           <Link to="/profile">Profile</Link>
         </>
       ) : null}

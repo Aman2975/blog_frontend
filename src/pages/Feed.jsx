@@ -5,6 +5,7 @@ import {
   getFeedPosts,
   searchFeedPosts,
 } from "../services/postService";
+import { savePost as savePostApi, unsavePost as unsavePostApi } from "../services/savedService";
 
 function Feed() {
   const [posts, setPosts] = useState([]);
@@ -12,6 +13,8 @@ function Feed() {
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
+  const [savingIds, setSavingIds] = useState(new Set());
+  const [savedPostIds, setSavedPostIds] = useState(new Set());
 
   useEffect(() => {
     fetchFeed();
@@ -83,6 +86,67 @@ function Feed() {
       setSearching(false);
     }
   };
+
+  const handleSave = async (postId) => {
+    setSavingIds((prev) => new Set(prev).add(postId));
+
+    try {
+      const response = await savePostApi(postId);
+
+      if (response.success) {
+        setSavedPostIds(
+          (prev) => new Set(prev).add(postId)
+        );
+      } else {
+        alert(response.message || "Save failed");
+      }
+    } catch (error) {
+      alert(
+        error?.response?.data?.message ||
+          "Save failed"
+      );
+    } finally {
+      setSavingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(postId);
+        return next;
+      });
+    }
+  };
+
+  const handleUnsave = async (postId) => {
+    setSavingIds((prev) => new Set(prev).add(postId));
+
+    try {
+      const response =
+        await unsavePostApi(postId);
+
+      if (response.success) {
+        setSavedPostIds(
+          (prev) => {
+            const next = new Set(prev);
+            next.delete(postId);
+            return next;
+          }
+        );
+      } else {
+        alert(response.message || "Unsave failed");
+      }
+    } catch (error) {
+      alert(
+        error?.response?.data?.message ||
+          "Unsave failed"
+      );
+    } finally {
+      setSavingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(postId);
+        return next;
+      });
+    }
+  };
+
+  const isSaved = (postId) => savedPostIds.has(postId);
 
   return (
     <>
@@ -258,6 +322,60 @@ function Feed() {
                           ).toLocaleDateString()
                         : "No date"}
                     </span>
+                  </div>
+
+                  <div
+                    style={{
+                      marginTop: "10px",
+                      display: "flex",
+                      justifyContent: "flex-end",
+                    }}
+                  >
+                    {isSaved(post.id) ? (
+                      <button
+                        onClick={() =>
+                          handleUnsave(post.id)
+                        }
+                        disabled={
+                          savingIds.has(post.id)
+                        }
+                        style={{
+                          padding: "6px 12px",
+                          cursor: "pointer",
+                          backgroundColor: "#dc3545",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          fontSize: "12px",
+                        }}
+                      >
+                        {savingIds.has(post.id)
+                          ? "Unsaving..."
+                          : "Unsave"}
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() =>
+                          handleSave(post.id)
+                        }
+                        disabled={
+                          savingIds.has(post.id)
+                        }
+                        style={{
+                          padding: "6px 12px",
+                          cursor: "pointer",
+                          backgroundColor: "#28a745",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "4px",
+                          fontSize: "12px",
+                        }}
+                      >
+                        {savingIds.has(post.id)
+                          ? "Saving..."
+                          : "Save"}
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}

@@ -9,6 +9,7 @@ import MyPosts from "../pages/MyPosts";
 import CreatePost from "../pages/CreatePost";
 import EditPost from "../pages/EditPost";
 import ChangePassword from "../pages/ChangePassword";
+import SavedPosts from "../pages/SavedPosts";
 
 import ProtectedRoute from "../components/ProtectedRoute";
 
@@ -71,6 +72,15 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <EditPost />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/saved-posts"
+        element={
+          <ProtectedRoute>
+            <SavedPosts />
           </ProtectedRoute>
         }
       />
