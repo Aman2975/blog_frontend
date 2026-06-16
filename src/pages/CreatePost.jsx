@@ -43,7 +43,7 @@ function CreatePost() {
       payload.append("title", formData.title);
       payload.append("description", formData.description);
       payload.append(
-        "visibiltiy",
+        "visibility",
         formData.visibility
       );
 
